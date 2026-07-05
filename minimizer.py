@@ -14,8 +14,8 @@ class Minimizer:
         D_losses = []
         iters = 0
 
-        real_label = 1
-        fake_label = 0
+        real_label = 1.
+        fake_label = 0.
 
         print("Starting Training Loop...")
         # For each epoch
@@ -31,7 +31,7 @@ class Minimizer:
                 # Format batch
                 real_cpu = data[0].to(device)
                 b_size = real_cpu.size(0)
-                label = torch.full((b_size,), real_label, device=device)
+                label = torch.full((b_size,), real_label, dtype=torch.float, device=device)
                 # Forward pass real batch through D
                 output = netD(real_cpu).view(-1)
                 # Calculate loss on all-real batch
