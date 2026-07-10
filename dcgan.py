@@ -174,8 +174,8 @@ torch.use_deterministic_algorithms(True) # Needed for reproducible results
 #    of GPUs.
 #
 
-# Root directory for dataset
-dataroot = "/Users/shehabyasser/shehio/celeba"
+# Root directory for dataset (override with --dataroot)
+dataroot = "celeba"
 
 # Number of workers for dataloader
 workers = 2
@@ -388,6 +388,11 @@ class Discriminator(nn.Module):
 # Create the dataset
 
 if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description='DCGAN tutorial')
+    parser.add_argument('--dataroot', default=dataroot,
+                        help='path to the dataset root folder (containing image subfolders)')
+    dataroot = parser.parse_args().dataroot
+
     dataset = dset.ImageFolder(root=dataroot,
                             transform=transforms.Compose([
                                 transforms.Resize(image_size),
