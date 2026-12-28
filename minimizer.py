@@ -5,7 +5,8 @@ import torchvision.utils as vutils
 class Minimizer:
 
     @staticmethod
-    def train(dataloader, netD, netG, optimizerD, optimizerG, criterion, num_epochs, device, nz, fixed_noise):
+    def train(dataloader, netD, netG, optimizerD, optimizerG, criterion, num_epochs, device, nz, fixed_noise,
+              start_epoch=0):
         # Training Loop
 
         # Lists to keep track of progress
@@ -19,7 +20,7 @@ class Minimizer:
 
         print("Starting Training Loop...")
         # For each epoch
-        for epoch in range(num_epochs):
+        for epoch in range(start_epoch, num_epochs):
             # For each batch in the dataloader
             for i, data in enumerate(dataloader, 0):
 
@@ -90,5 +91,9 @@ class Minimizer:
                     img_list.append(vutils.make_grid(fake, padding=2, normalize=True))
 
                 iters += 1
+
+            torch.save({'netG': netG.state_dict(), 'netD': netD.state_dict(),
+                        'optG': optimizerG.state_dict(), 'optD': optimizerD.state_dict(),
+                        'epoch': epoch}, f'checkpoint_{epoch}.pt')
 
         return D_losses, G_losses, img_list

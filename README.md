@@ -30,11 +30,14 @@ celeba/
 ## Run
 
 ```bash
-# modular version — expects the dataset at ../celeba (relative to the repo)
+# modular version — expects the dataset next to the repo folder, or pass --dataroot
 python main.py
+
+# continue after a saved epoch
+python main.py --resume checkpoint_2.pt
 
 # tutorial script — dataset path is configurable
 python dcgan.py --dataroot /path/to/celeba
 ```
 
-Training runs on GPU automatically when CUDA is available, otherwise CPU (slow). Both scripts plot sample training images, the G/D loss curves, and the generator's progress on a fixed noise batch.
+Training runs on GPU automatically when CUDA is available, otherwise CPU (slow). Both scripts plot sample training images and the G/D loss curves, and save the generator's progress on a fixed noise batch as `progress.gif`. They save the weights and optimizers to `checkpoint_<epoch>.pt` after every epoch.

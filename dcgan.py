@@ -127,7 +127,6 @@ import torchvision.utils as vutils
 import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.animation as animation
-from IPython.display import HTML
 
 # Set random seed for reproducibility
 manualSeed = 999
@@ -661,6 +660,10 @@ if __name__ == '__main__':
                 
             iters += 1
 
+        torch.save({'netG': netG.state_dict(), 'netD': netD.state_dict(),
+                    'optG': optimizerG.state_dict(), 'optD': optimizerD.state_dict(),
+                    'epoch': epoch}, f'checkpoint_{epoch}.pt')
+
 
 ######################################################################
 # Results
@@ -692,8 +695,7 @@ if __name__ == '__main__':
     # 
     # Remember how we saved the generator’s output on the fixed_noise batch
     # after every epoch of training. Now, we can visualize the training
-    # progression of G with an animation. Press the play button to start the
-    # animation.
+    # progression of G with an animation, saved as progress.gif.
     # 
 
     #%%capture
@@ -702,7 +704,7 @@ if __name__ == '__main__':
     ims = [[plt.imshow(np.transpose(i,(1,2,0)), animated=True)] for i in img_list]
     ani = animation.ArtistAnimation(fig, ims, interval=1000, repeat_delay=1000, blit=True)
 
-    HTML(ani.to_jshtml())
+    ani.save('progress.gif', writer='pillow')
 
 
     ######################################################################
