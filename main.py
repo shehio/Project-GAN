@@ -1,5 +1,6 @@
 from __future__ import print_function
 #%matplotlib inline
+import argparse
 import os
 import random
 import torch
@@ -14,7 +15,6 @@ import torchvision.utils as vutils
 import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.animation as animation
-from IPython.display import HTML
 
 from discriminator import Discriminator
 from generator import Generator
@@ -37,6 +37,7 @@ def load_images(plot_sample=False, device='cpu'):
         plt.title("Training Images")
         plt.imshow(np.transpose(
             vutils.make_grid(real_batch[0].to(device)[:64], padding=2, normalize=True).cpu(), (1, 2, 0)))
+        plt.show()
 
     return dataloader
 
@@ -79,6 +80,13 @@ def create_optimizers(netD, netG):
 
 
 if __name__ == '__main__':
+    repo = os.path.dirname(os.path.abspath(__file__))
+    parser = argparse.ArgumentParser(description='DCGAN')
+    parser.add_argument('--dataroot', default=os.path.join(os.path.dirname(repo), 'celeba'),
+                        help='path to the dataset folder')  # Outside of pycharm's reach by default.
+    parser.add_argument('--resume', metavar='CHECKPOINT', help='continue after this checkpoint_<epoch>.pt')
+    args = parser.parse_args()
+
     workers = 2  # Number of workers for data-loader
     batch_size = 128  # Batch size during training
     image_size = 64  # Spatial size of training images. All images will be resized to this size using a transformer.
@@ -95,13 +103,24 @@ if __name__ == '__main__':
     random.seed(manualSeed)
     torch.manual_seed(manualSeed)
 
-    dataroot = os.path.join(os.path.dirname(os.getcwd()), 'celeba')  # Storing the data-set outside of pycharm's reach.
+    dataroot = args.dataroot
     device = torch.device("cuda:0" if (torch.cuda.is_available() and ngpu > 0) else "cpu")
     dataloader = load_images(True)
 
     netG = create_generator()
     netD = create_discriminator()
     optimizerD, optimizerG = create_optimizers(netD, netG)
+
+    start_epoch = 0
+    if args.resume:
+        checkpoint = torch.load(args.resume, map_location=device)
+        netG.load_state_dict(checkpoint['netG'])
+        netD.load_state_dict(checkpoint['netD'])
+        optimizerG.load_state_dict(checkpoint['optG'])
+        optimizerD.load_state_dict(checkpoint['optD'])
+        start_epoch = checkpoint['epoch'] + 1
+        if start_epoch >= num_epochs:
+            parser.error(f'{args.resume} already finished all {num_epochs} epochs')
 
     criterion = nn.BCELoss()
     fixed_noise = torch.randn(64, nz, 1, 1, device=device)  # Latent vectors to visualize the progress of the generator
@@ -119,7 +138,8 @@ if __name__ == '__main__':
         num_epochs,
         device,
         nz,
-        fixed_noise)
+        fixed_noise,
+        start_epoch)
 
     plt.figure(figsize=(10, 5))
     plt.title("Generator and Discriminator Loss During Training")
@@ -136,4 +156,5 @@ if __name__ == '__main__':
     ims = [[plt.imshow(np.transpose(i, (1, 2, 0)), animated=True)] for i in img_list]
     ani = animation.ArtistAnimation(fig, ims, interval=1000, repeat_delay=1000, blit=True)
 
-    HTML(ani.to_jshtml())
+    ani.save('progress.gif', writer='pillow')
+    plt.show()

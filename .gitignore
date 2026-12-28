@@ -9,3 +9,6 @@ venv/
 celeba/
 *.pth
 *.pt
+
+# training animation
+progress.gif
